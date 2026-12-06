@@ -37,36 +37,6 @@
 5. **`smart-logistics-server`** : Cœur métier — Implémentations des 6 services RMI, algorithmes (`WarehouseOptimizer`, `DriverOptimizer`, `GeoDistanceUtil`), `JmsNotificationBridge`, `LoginAttemptLimiter` et les 3 lanceurs JVM.
 6. **`smart-logistics-web`** : Passerelle Web — `AppWebGateway`, `RbacMiddleware`, `RmiGatewayHelper`, `SessionManager`, contrôleurs REST, `SseStreamController` et interface HTML/CSS/JS.
 
-### Schéma d'architecture globale
-
-```mermaid
-flowchart TD
-    Browser["Navigateur Web (4 Rôles RBAC)"] <-->|"HTTP REST + SSE (:8080)"| Web["JVM 3 : AppWebGateway (Javalin)"]
-    DriverCLI["Terminal / Simulateur Livreur"] <-->|"Socket TCP JSON (:9095)"| TcpSrv["DeliveryTcpServer (Pool de Threads)"]
-
-    subgraph JVM2["JVM 2 : BusinessServicesLauncher"]
-        TcpSrv -->|"Lookup JNDI -> RMI"| SvcRMI["6 Services Java RMI"]
-        SvcRMI --> Opt["WarehouseOptimizer & DriverOptimizer"]
-        JmsBridge["JmsNotificationBridge"]
-    end
-
-    Web -->|"Lookup JNDI (:1099)"| JNDI["Annuaire RMI / JNDI (:1099)"]
-    Web -->|"Appels synchrones RMI"| SvcRMI
-
-    subgraph JVM1["JVM 1 : CentralInfrastructureLauncher"]
-        JNDI
-        Broker["Broker ActiveMQ JMS (:61616)"]
-        H2["H2 TCP Server (:9092)"]
-    end
-
-    SvcRMI -->|"JDBC / HikariCP"| H2
-    SvcRMI -->|"Publish Events"| Broker
-    Broker -->|"Topics & Queue"| JmsBridge
-    JmsBridge -->|"Persist notifications"| H2
-    Broker -->|"Topics orders & delivery"| SSE["SseStreamController"]
-    SSE -->|"Push temps réel"| Browser
-```
-
 ### Déploiement distribué multi-JVM
 La plateforme peut être lancée en **3 processus JVM indépendants** (démontrant la distribution réelle) :
 1. **`CentralInfrastructureLauncher`** : démarre H2 TCP (`:9092`), initialise le schéma et les données de démo, lance l'annuaire RMI (`:1099`) et le broker ActiveMQ (`:61616`).
