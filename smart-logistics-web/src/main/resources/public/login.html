@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Connexion — Smart Logistics</title>
+  <link rel="stylesheet" href="/css/app.css">
+</head>
+<body>
+<div class="auth-wrapper">
+  <div class="auth-brand-panel">
+    <div class="auth-brand-header">
+      <div class="auth-brand-logo">
+        <div class="auth-logo-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M10 17h4V5H2v12h3"/>
+            <path d="M20 17h2v-3.34a4 4 0 0 0-1.17-2.83L19 9h-5v8h1"/>
+            <circle cx="7.5" cy="17.5" r="2.5"/>
+            <circle cx="17.5" cy="17.5" r="2.5"/>
+          </svg>
+        </div>
+        <span>Smart Logistics</span>
+      </div>
+      <div class="auth-status-pill">
+        <span class="auth-status-dot"></span>
+        <span>En ligne</span>
+      </div>
+    </div>
+
+    <div class="auth-hero-body">
+      <h1 class="auth-hero-title">La logistique intelligente, simplifiée.</h1>
+      <p class="auth-hero-subtitle">
+        Pilotez vos entrepôts, vos stocks et vos livraisons depuis une interface unique et en temps réel.
+      </p>
+
+      <ul class="auth-highlights">
+        <li>
+          <span class="auth-check" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </span>
+          <span>Sélection automatique du dépôt optimal</span>
+        </li>
+        <li>
+          <span class="auth-check" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </span>
+          <span>Contrôle des stocks multi-entrepôts en direct</span>
+        </li>
+        <li>
+          <span class="auth-check" aria-hidden="true">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          </span>
+          <span>Suivi GPS des livreurs jusqu'à la remise</span>
+        </li>
+      </ul>
+    </div>
+
+    <div class="auth-brand-footer">
+      <span>© 2026 Smart Logistics · Tunis · Sousse · Sfax</span>
+    </div>
+  </div>
+
+  <div class="auth-form-panel">
+    <div class="auth-card">
+      <h2 style="font-size:1.45rem;margin-bottom:.3rem;">Connexion à votre espace</h2>
+      <p style="color:var(--text-muted);font-size:.88rem;margin-bottom:1.35rem;">Accédez au tableau de bord correspondant à votre rôle.</p>
+
+      <div id="login-alert"></div>
+
+      <form id="login-form">
+        <div class="form-group">
+          <label class="form-label" for="email">Adresse email</label>
+          <input class="form-control" id="email" type="email" required placeholder="exemple@smartlogistics.tn">
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="password">Mot de passe</label>
+          <input class="form-control" id="password" type="password" required placeholder="••••••••">
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:1.1rem;font-size:.85rem;">
+          <a href="/forgot-password">Mot de passe oublié ?</a>
+          <a href="/register">Créer un compte client</a>
+        </div>
+        <button class="btn btn-primary" style="width:100%;padding:.72rem;" type="submit" id="submit-btn">Se connecter</button>
+      </form>
+
+      <div style="margin-top:1.5rem;padding-top:1.1rem;border-top:1px solid var(--border);">
+        <div style="font-size:.78rem;font-weight:700;color:var(--text-muted);text-transform:uppercase;margin-bottom:.6rem;">
+          Comptes de démonstration rapide
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:.5rem;">
+          <button type="button" class="btn btn-outline btn-sm" onclick="fillDemo('client@smartlogistics.tn','Client123!')">👤 Client (Tunis)</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="fillDemo('stock@smartlogistics.tn','Stock123!')">🏭 Gestionnaire Stock</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="fillDemo('ahmed.driver@smartlogistics.tn','Driver123!')">🚚 Livreur (Ahmed)</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="fillDemo('admin@smartlogistics.tn','Admin123!')">🛡️ Administrateur</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="/js/common.js"></script>
+<script>
+  function fillDemo(email, pass) {
+    document.getElementById('email').value = email;
+    document.getElementById('password').value = pass;
+  }
+
+  const routesByRole = {
+    CLIENT: '/client/dashboard',
+    GESTIONNAIRE_STOCK: '/stock/dashboard',
+    LIVREUR: '/driver/dashboard',
+    ADMINISTRATEUR: '/admin/dashboard'
+  };
+
+  document.getElementById('login-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const alertBox = document.getElementById('login-alert');
+    const btn = document.getElementById('submit-btn');
+    alertBox.innerHTML = '';
+    btn.disabled = true;
+    btn.textContent = 'Authentification RMI...';
+    try {
+      const res = await SL.apiFetch('/api/auth/login', {
+        method: 'POST',
+        body: JSON.stringify({
+          email: document.getElementById('email').value,
+          password: document.getElementById('password').value
+        })
+      });
+      window.location.href = routesByRole[res.user.role] || '/';
+    } catch (err) {
+      alertBox.innerHTML = `<div class="alert alert-error">${SL.escapeHtml(err.message)}</div>`;
+      btn.disabled = false;
+      btn.textContent = 'Se connecter';
+    }
+  });
+</script>
+</body>
+</html>
